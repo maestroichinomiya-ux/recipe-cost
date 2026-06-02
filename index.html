@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>レシピ原価管理 | 良平堂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbf8f3;
+  --bg-card: #ffffff;
+  --bg-soft: #f3ede2;
+  --line: #e3dccf;
+  --line-soft: #efe9dd;
+  --text: #2c2620;
+  --text-soft: #6b6258;
+  --text-muted: #9a9085;
+  --accent: #6b5d3f;
+  --accent-soft: #a89671;
+  --accent-bg: #f5efe2;
+  --green: #5a6b3e;
+  --green-soft: #e6e8d8;
+  --red: #a85a4a;
+  --red-soft: #f5e4df;
+  --gold: #b89968;
+  --shadow: 0 1px 3px rgba(45, 38, 32, 0.04), 0 4px 12px rgba(45, 38, 32, 0.04);
+  --shadow-lg: 0 4px 12px rgba(45, 38, 32, 0.06), 0 12px 32px rgba(45, 38, 32, 0.06);
+  --radius: 4px;
+  --radius-lg: 8px;
+  --font-mincho: "Shippori Mincho", "游明朝", "Yu Mincho", serif;
+  --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.7;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ヘッダー */
+.header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+}
+
+.header-title {
+  font-family: var(--font-mincho);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.header-title .sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 12px;
+  font-family: var(--font-sans);
+  letter-spacing: 0.15em;
+  font-weight: 400;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-soft);
+  padding: 4px;
+  border-radius: var(--radius);
+}
+
+.tab {
+  padding: 8px 18px;
+  background: transparent;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-soft);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all 0.2s ease;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+
+.tab:hover { color: var(--text); }
+
+.tab.active {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+/* メインレイアウト */
+.main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 28px 32px 60px;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* ページタイトル */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-title {
+  font-family: var(--font-mincho);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.page-title .en {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 14px;
+  letter-spacing: 0.2em;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.page-actions { display: flex; gap: 10px; }
+
+/* ボタン */
+.btn {
+  padding: 8px 18px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all 0.15s ease;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+
+.btn:hover {
+  background: var(--bg-soft);
+  border-color: var(--accent-soft);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: #5a4e35;
+  border-color: #5a4e35;
+}
+
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-ghost:hover { background: var(--bg-soft); }
+
+.btn-danger { color: var(--red); }
+.btn-danger:hover { background: var(--red-soft); border-color: var(--red); }
+
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* テーブル */
+.table-wrap {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.table-toolbar {
+  padding: 14px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+  background: #fff;
+}
+
+.search-input {
+  flex: 1;
+  max-width: 360px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  transition: all 0.15s;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  text-align: left;
+  padding: 11px 14px;
+  background: var(--bg-soft);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--text-soft);
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+
+tbody tr {
+  transition: background 0.1s;
+}
+
+tbody tr:hover { background: var(--bg-soft); }
+tbody tr:last-child td { border-bottom: none; }
+
+.code-cell {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.num-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.action-cell { text-align: right; white-space: nowrap; }
+
+/* フォーム */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-row.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 12px;
+  color: var(--text-soft);
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+
+label .req { color: var(--red); margin-left: 3px; }
+
+input[type="text"], input[type="number"], select, textarea {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  transition: all 0.15s;
+  width: 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(107, 93, 63, 0.08);
+}
+
+input[readonly] { background: var(--bg-soft); color: var(--text-muted); cursor: not-allowed; }
+
+textarea { resize: vertical; min-height: 60px; }
+
+/* モーダル */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 38, 32, 0.45);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  z-index: 1000;
+  padding: 60px 20px 20px;
+  overflow-y: auto;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal.active { display: flex; }
+
+.modal-content {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 580px;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease;
+}
+
+.modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  font-family: var(--font-mincho);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 20px;
+  color: var(--text-muted);
+  border-radius: var(--radius);
+  transition: all 0.15s;
+}
+
+.modal-close:hover { background: var(--bg-soft); color: var(--text); }
+
+.modal-body { padding: 22px 24px; }
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: var(--bg-soft);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* レシピ編集画面 */
+.recipe-editor {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+  align-items: start;
+}
+
+.recipe-main {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.recipe-sidebar {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 88px;
+}
+
+.recipe-header-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.section-title {
+  font-family: var(--font-mincho);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+  display: inline-block;
+}
+
+/* パーツ */
+.part-block {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.part-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.part-name-input {
+  flex: 1;
+  font-family: var(--font-mincho);
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px dashed var(--line) !important;
+  border-radius: 0 !important;
+  padding: 4px 0 !important;
+}
+
+.part-name-input:focus {
+  border-bottom-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.part-total {
+  font-family: 'SF Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 4px 10px;
+  background: var(--accent-bg);
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: 2fr 80px 60px 60px 90px 30px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 12px;
+}
+
+.item-row + .item-row { border-top: 1px solid var(--line-soft); }
+
+.item-row input, .item-row select {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.item-amount-display {
+  text-align: right;
+  font-family: 'SF Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+  font-size: 12px;
+  padding-right: 4px;
+}
+
+.item-remove {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius);
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.item-remove:hover { background: var(--red-soft); color: var(--red); }
+
+.add-item-btn, .add-part-btn {
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+  background: transparent;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+
+.add-item-btn:hover, .add-part-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+/* サマリー */
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+
+.summary-row:last-child { border-bottom: none; }
+
+.summary-row.major {
+  font-family: var(--font-mincho);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 0;
+  border-top: 2px solid var(--accent);
+  margin-top: 6px;
+}
+
+.summary-row.cost-rate { color: var(--green); }
+.summary-row.profit { color: var(--accent); }
+
+.summary-row .value {
+  font-family: 'SF Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.summary-row.major .value { font-size: 18px; }
+
+.summary-section {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary-section:last-of-type { border-bottom: none; }
+
+.summary-section-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.target-cost-box {
+  background: var(--accent-bg);
+  border-left: 3px solid var(--gold);
+  padding: 10px 12px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 14px;
+}
+
+.target-cost-box .label {
+  font-size: 11px;
+  color: var(--text-soft);
+  margin-bottom: 4px;
+}
+
+.target-cost-box .value {
+  font-family: var(--font-mincho);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* オートコンプリート */
+.autocomplete-wrap { position: relative; }
+
+.autocomplete-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 10;
+  box-shadow: var(--shadow-lg);
+  display: none;
+  margin-top: 2px;
+}
+
+.autocomplete-list.active { display: block; }
+
+.autocomplete-item {
+  padding: 7px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line-soft);
+  transition: background 0.1s;
+}
+
+.autocomplete-item:hover, .autocomplete-item.highlighted {
+  background: var(--accent-bg);
+}
+
+.autocomplete-item:last-child { border-bottom: none; }
+
+.autocomplete-item .ai-code {
+  color: var(--accent);
+  font-family: 'SF Mono', monospace;
+  font-size: 10px;
+  margin-right: 6px;
+}
+
+.autocomplete-item .ai-price {
+  float: right;
+  color: var(--text-muted);
+  font-family: 'SF Mono', monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 状態表示 */
+.empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-mincho);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+.status-bar {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--text-soft);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.08em;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.status-dot.offline { background: var(--red); }
+.status-dot.syncing {
+  background: var(--gold);
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.toast {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  padding: 12px 18px;
+  background: var(--text);
+  color: #fff;
+  border-radius: var(--radius);
+  font-size: 13px;
+  box-shadow: var(--shadow-lg);
+  z-index: 2000;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.3s;
+  pointer-events: none;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ログイン画面 */
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.login-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.login-card h1 {
+  font-family: var(--font-mincho);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.login-card .sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.2em;
+  margin-bottom: 28px;
+}
+
+.login-card input {
+  text-align: center;
+  letter-spacing: 0.1em;
+  margin-bottom: 14px;
+}
+
+.login-card .err {
+  color: var(--red);
+  font-size: 12px;
+  height: 16px;
+  margin-bottom: 8px;
+}
+
+/* レスポンシブ */
+@media (max-width: 900px) {
+  .recipe-editor { grid-template-columns: 1fr; }
+  .recipe-sidebar { position: static; }
+  .recipe-header-form { grid-template-columns: 1fr; }
+  .item-row { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .header { padding: 14px 16px; }
+  .main { padding: 20px 16px 60px; }
+  .tabs { font-size: 12px; }
+  .tab { padding: 6px 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ログイン -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <h1>原価管理</h1>
+    <div class="sub">RECIPE COST MANAGEMENT</div>
+    <form id="loginForm" autocomplete="on">
+      <input type="password" id="loginPw" placeholder="パスワード" autocomplete="current-password">
+      <div class="err" id="loginErr"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">ログイン</button>
+    </form>
+  </div>
+</div>
+
+<!-- ヘッダー -->
+<header class="header" style="display:none;" id="mainHeader">
+  <div class="header-title">
+    良平堂 原価管理
+    <span class="sub">RECIPE COST</span>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="recipes">レシピ</button>
+    <button class="tab" data-view="ingredients">材料</button>
+    <button class="tab" data-view="packaging">資材</button>
+  </nav>
+</header>
+
+<main class="main" id="mainContent" style="display:none;">
+
+  <!-- レシピ一覧 -->
+  <section class="view active" id="view-recipes">
+    <div class="page-header">
+      <h2 class="page-title">レシピ <span class="en">Recipes</span></h2>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="openRecipeEditor()">＋ 新規レシピ</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input type="text" class="search-input" id="recipeSearch" placeholder="レシピ名・コードで検索…" oninput="renderRecipes()">
+        <span style="margin-left:auto; font-size:11px; color:var(--text-muted); letter-spacing:0.1em;" id="recipeCount">0 件</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:80px;">コード</th>
+          <th>レシピ名</th>
+          <th class="num-cell">仕上り個数</th>
+          <th class="num-cell">1個原価</th>
+          <th class="num-cell">販売価格</th>
+          <th class="num-cell">原価率</th>
+          <th>更新日</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="recipesTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 材料一覧 -->
+  <section class="view" id="view-ingredients">
+    <div class="page-header">
+      <h2 class="page-title">材料マスタ <span class="en">Ingredients</span></h2>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="openIngredientModal()">＋ 材料追加</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input type="text" class="search-input" id="ingSearch" placeholder="材料名・仕入先で検索…" oninput="renderIngredients()">
+        <span style="margin-left:auto; font-size:11px; color:var(--text-muted); letter-spacing:0.1em;" id="ingCount">0 件</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:80px;">コード</th>
+          <th>材料名</th>
+          <th>仕入先</th>
+          <th class="num-cell">仕入れ値</th>
+          <th class="num-cell">内容量</th>
+          <th class="num-cell">g単価</th>
+          <th>更新日</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="ingTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 資材一覧 -->
+  <section class="view" id="view-packaging">
+    <div class="page-header">
+      <h2 class="page-title">資材マスタ <span class="en">Packaging</span></h2>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="openPackagingModal()">＋ 資材追加</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input type="text" class="search-input" id="pkgSearch" placeholder="資材名・仕入先で検索…" oninput="renderPackaging()">
+        <span style="margin-left:auto; font-size:11px; color:var(--text-muted); letter-spacing:0.1em;" id="pkgCount">0 件</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:80px;">コード</th>
+          <th>資材名</th>
+          <th>仕入先</th>
+          <th class="num-cell">仕入れ値</th>
+          <th class="num-cell">入数</th>
+          <th class="num-cell">単価</th>
+          <th>更新日</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="pkgTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- レシピ編集 -->
+  <section class="view" id="view-recipe-editor">
+    <div class="page-header">
+      <h2 class="page-title" id="recipeEditorTitle">新規レシピ <span class="en">New Recipe</span></h2>
+      <div class="page-actions">
+        <button class="btn btn-ghost" onclick="closeRecipeEditor()">← 一覧へ戻る</button>
+        <button class="btn btn-danger btn-sm" id="recipeDeleteBtn" style="display:none;" onclick="deleteRecipe()">削除</button>
+        <button class="btn btn-primary" onclick="saveRecipe()">保存</button>
+      </div>
+    </div>
+
+    <div class="recipe-editor">
+      <div class="recipe-main">
+        <div class="recipe-header-form">
+          <div class="form-row">
+            <label>レシピ名<span class="req">*</span></label>
+            <input type="text" id="rcpName" placeholder="例：tentation vanille et citron vert">
+          </div>
+          <div class="form-row">
+            <label>仕上り個数<span class="req">*</span></label>
+            <input type="number" id="rcpYield" placeholder="77" step="1" min="1" oninput="calcRecipe()">
+          </div>
+          <div class="form-row">
+            <label>販売価格（税抜・任意）</label>
+            <input type="number" id="rcpSalePrice" placeholder="450" step="1" min="0" oninput="calcRecipe()">
+          </div>
+        </div>
+
+        <div class="section-title">構成パーツ</div>
+        <div id="partsContainer"></div>
+        <button class="add-part-btn" onclick="addPart()">＋ パーツを追加（サブレ生地・クリーム・ジュレなど）</button>
+
+        <div class="section-title" style="margin-top:28px;">資材（包材）</div>
+        <div class="part-block" id="packagingBlock">
+          <div id="packagingItems"></div>
+          <button class="add-item-btn" onclick="addPackagingItem()">＋ 資材を追加</button>
+        </div>
+      </div>
+
+      <aside class="recipe-sidebar">
+        <div class="section-title">原価サマリー</div>
+
+        <div class="target-cost-box" id="targetCostBox" style="display:none;">
+          <div class="label">目標原価（売価×30%）</div>
+          <div class="value" id="targetCostValue">¥ 0</div>
+        </div>
+
+        <div class="summary-section">
+          <div class="summary-section-label">全体（仕上り量）</div>
+          <div class="summary-row">
+            <span>食材原価</span><span class="value" id="sumFoodCost">¥ 0</span>
+          </div>
+          <div class="summary-row">
+            <span>資材原価</span><span class="value" id="sumPkgCost">¥ 0</span>
+          </div>
+          <div class="summary-row" style="font-weight:600;">
+            <span>合計</span><span class="value" id="sumTotalCost">¥ 0</span>
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <div class="summary-section-label">1個あたり</div>
+          <div class="summary-row">
+            <span>食材原価</span><span class="value" id="perFoodCost">¥ 0</span>
+          </div>
+          <div class="summary-row">
+            <span>資材原価</span><span class="value" id="perPkgCost">¥ 0</span>
+          </div>
+          <div class="summary-row major">
+            <span>製造原価</span><span class="value" id="perTotalCost">¥ 0</span>
+          </div>
+        </div>
+
+        <div class="summary-section" id="profitSection" style="display:none;">
+          <div class="summary-section-label">収益性</div>
+          <div class="summary-row cost-rate">
+            <span>原価率</span><span class="value" id="costRate">- %</span>
+          </div>
+          <div class="summary-row profit">
+            <span>1個粗利</span><span class="value" id="profitPer">¥ 0</span>
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <div class="summary-section-label">仕上り重量</div>
+          <div class="summary-row">
+            <span>食材総重量</span><span class="value" id="totalWeight">0 g</span>
+          </div>
+          <div class="summary-row">
+            <span>1個あたり</span><span class="value" id="perWeight">0 g</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- 材料モーダル -->
+<div class="modal" id="ingModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="ingModalTitle">材料を追加</div>
+      <button class="modal-close" onclick="closeIngredientModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>材料コード</label>
+          <input type="text" id="ingCode" readonly placeholder="自動採番">
+        </div>
+        <div class="form-row">
+          <label>材料名<span class="req">*</span></label>
+          <input type="text" id="ingName" placeholder="例：卵黄">
+        </div>
+        <div class="form-row full">
+          <label>仕入先</label>
+          <input type="text" id="ingSupplier" placeholder="例：戸田屋">
+        </div>
+        <div class="form-row">
+          <label>仕入れ値（円）<span class="req">*</span></label>
+          <input type="number" id="ingPrice" placeholder="5256" step="0.01" oninput="updateGramPrice()">
+        </div>
+        <div class="form-row">
+          <label>仕入単位</label>
+          <input type="text" id="ingPurchaseUnit" placeholder="例：袋・缶・本">
+        </div>
+        <div class="form-row">
+          <label>内容量<span class="req">*</span></label>
+          <input type="number" id="ingCapacity" placeholder="1" step="0.01" oninput="updateGramPrice()">
+        </div>
+        <div class="form-row">
+          <label>内容量単位<span class="req">*</span></label>
+          <select id="ingCapacityUnit" onchange="updateGramPrice()">
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="L">L</option>
+            <option value="ml">ml</option>
+            <option value="個">個</option>
+            <option value="本">本</option>
+            <option value="枚">枚</option>
+            <option value="缶">缶</option>
+            <option value="袋">袋</option>
+          </select>
+        </div>
+        <div class="form-row full">
+          <label>g（または基準単位）あたり単価</label>
+          <input type="text" id="ingGramPrice" readonly>
+        </div>
+        <div class="form-row full">
+          <label>備考</label>
+          <textarea id="ingNote" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="ingDeleteBtn" style="display:none;" onclick="deleteIngredient()">削除</button>
+      <button class="btn" onclick="closeIngredientModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveIngredient()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 資材モーダル -->
+<div class="modal" id="pkgModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="pkgModalTitle">資材を追加</div>
+      <button class="modal-close" onclick="closePackagingModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>資材コード</label>
+          <input type="text" id="pkgCode" readonly placeholder="自動採番">
+        </div>
+        <div class="form-row">
+          <label>資材名<span class="req">*</span></label>
+          <input type="text" id="pkgName" placeholder="例：透明スティックシール">
+        </div>
+        <div class="form-row full">
+          <label>仕入先</label>
+          <input type="text" id="pkgSupplier" placeholder="">
+        </div>
+        <div class="form-row">
+          <label>仕入れ値（円）<span class="req">*</span></label>
+          <input type="number" id="pkgPrice" placeholder="108000" step="0.01" oninput="updatePkgUnitPrice()">
+        </div>
+        <div class="form-row">
+          <label>仕入単位</label>
+          <input type="text" id="pkgPurchaseUnit" placeholder="ケース">
+        </div>
+        <div class="form-row">
+          <label>入数<span class="req">*</span></label>
+          <input type="number" id="pkgCapacity" placeholder="30000" step="0.01" oninput="updatePkgUnitPrice()">
+        </div>
+        <div class="form-row">
+          <label>入数単位</label>
+          <select id="pkgCapacityUnit" onchange="updatePkgUnitPrice()">
+            <option value="枚">枚</option>
+            <option value="個">個</option>
+            <option value="本">本</option>
+            <option value="袋">袋</option>
+            <option value="セット">セット</option>
+          </select>
+        </div>
+        <div class="form-row full">
+          <label>1単位あたり単価</label>
+          <input type="text" id="pkgUnitPrice" readonly>
+        </div>
+        <div class="form-row full">
+          <label>備考</label>
+          <textarea id="pkgNote" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="pkgDeleteBtn" style="display:none;" onclick="deletePackaging()">削除</button>
+      <button class="btn" onclick="closePackagingModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="savePackaging()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ステータス -->
+<div class="status-bar">
+  <span class="status-dot" id="statusDot"></span>
+  <span id="statusText">接続中</span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, onValue, set, update, remove, push, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+// ==========================================================
+// Firebase 設定 ※あとで実際のプロジェクト情報に差し替え
+// ==========================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyA_wxkFpi0OyKb0ppCmFhaNf5mmWdv5PHo",
+  authDomain: "task-management-ad4ad.firebaseapp.com",
+  databaseURL: "https://task-management-ad4ad-default-rtdb.firebaseio.com",
+  projectId: "task-management-ad4ad",
+  storageBucket: "task-management-ad4ad.firebasestorage.app",
+  messagingSenderId: "10417013615",
+  appId: "1:10417013615:web:08499dea470055e9a21e9a",
+  measurementId: "G-SHZP14MCLG"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+window._fb = { db, ref, onValue, set, update, remove, push, get };
+window._fbReady = true;
+window.dispatchEvent(new Event('fbready'));
+</script>
+
+<script>
+// ==========================================================
+// 状態管理
+// ==========================================================
+const STATE = {
+  ingredients: {},
+  packaging: {},
+  recipes: {},
+  currentView: 'recipes',
+  editingRecipe: null,
+  editingIngId: null,
+  editingPkgId: null,
+};
+
+const PASSWORD = 'ryoheido2026';
+
+// ==========================================================
+// 単位換算（g・mlを基準とする）
+// ==========================================================
+const UNIT_TO_BASE = {
+  'kg': 1000, 'g': 1, 'L': 1000, 'ml': 1,
+  '個': 1, '本': 1, '枚': 1, '缶': 1, '袋': 1, 'セット': 1
+};
+
+function toBaseAmount(amount, unit) {
+  return amount * (UNIT_TO_BASE[unit] || 1);
+}
+
+// ==========================================================
+// 認証
+// ==========================================================
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const pw = document.getElementById('loginPw').value;
+  if (pw === PASSWORD) {
+    sessionStorage.setItem('recipeCostAuth', '1');
+    showApp();
+  } else {
+    document.getElementById('loginErr').textContent = 'パスワードが違います';
+  }
+});
+
+function showApp() {
+  document.getElementById('loginOverlay').style.display = 'none';
+  document.getElementById('mainHeader').style.display = 'flex';
+  document.getElementById('mainContent').style.display = 'block';
+  if (window._fbReady) initFirebase();
+  else window.addEventListener('fbready', initFirebase);
+}
+
+if (sessionStorage.getItem('recipeCostAuth') === '1') showApp();
+
+// ==========================================================
+// Firebase 接続・購読
+// ==========================================================
+function setStatus(state, text) {
+  const dot = document.getElementById('statusDot');
+  dot.className = 'status-dot' + (state ? ' ' + state : '');
+  document.getElementById('statusText').textContent = text;
+}
+
+function initFirebase() {
+  const { db, ref, onValue } = window._fb;
+  setStatus('syncing', '接続中…');
+
+  onValue(ref(db, 'ingredients'), snap => {
+    STATE.ingredients = snap.val() || {};
+    renderIngredients();
+    renderRecipes();
+    setStatus('', '同期済み');
+  }, err => {
+    console.error('ingredients err', err);
+    setStatus('offline', '接続エラー');
+  });
+
+  onValue(ref(db, 'packaging'), snap => {
+    STATE.packaging = snap.val() || {};
+    renderPackaging();
+    renderRecipes();
+  });
+
+  onValue(ref(db, 'recipes'), snap => {
+    STATE.recipes = snap.val() || {};
+    renderRecipes();
+  });
+}
+
+// ==========================================================
+// タブ切替
+// ==========================================================
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => switchView(t.dataset.view));
+});
+
+function switchView(view) {
+  STATE.currentView = view;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + view);
+  if (el) el.classList.add('active');
+}
+
+// ==========================================================
+// コード採番
+// ==========================================================
+function nextCode(prefix, obj) {
+  let max = 0;
+  Object.values(obj).forEach(item => {
+    if (item.code && item.code.startsWith(prefix)) {
+      const n = parseInt(item.code.slice(prefix.length), 10);
+      if (!isNaN(n) && n > max) max = n;
+    }
+  });
+  return prefix + String(max + 1).padStart(4, '0');
+}
+
+// ==========================================================
+// 材料マスタ
+// ==========================================================
+function renderIngredients() {
+  const tbody = document.getElementById('ingTbody');
+  const q = (document.getElementById('ingSearch').value || '').toLowerCase().trim();
+  const arr = Object.entries(STATE.ingredients).map(([id, v]) => ({ id, ...v }));
+  const filtered = arr.filter(v => {
+    if (!q) return true;
+    return (v.name || '').toLowerCase().includes(q)
+      || (v.code || '').toLowerCase().includes(q)
+      || (v.supplier || '').toLowerCase().includes(q);
+  });
+  filtered.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+  document.getElementById('ingCount').textContent = filtered.length + ' 件';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">材料が登録されていません</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(v => `
+    <tr>
+      <td class="code-cell">${v.code || ''}</td>
+      <td>${escapeHtml(v.name || '')}</td>
+      <td>${escapeHtml(v.supplier || '')}</td>
+      <td class="num-cell">¥${fmt(v.purchasePrice)}</td>
+      <td class="num-cell">${fmt(v.capacity)} ${v.capacityUnit || ''}</td>
+      <td class="num-cell">¥${fmt(v.gramPrice, 3)}</td>
+      <td style="color:var(--text-muted); font-size:11px;">${fmtDate(v.updatedAt)}</td>
+      <td class="action-cell"><button class="btn btn-sm btn-ghost" onclick="openIngredientModal('${v.id}')">編集</button></td>
+    </tr>
+  `).join('');
+}
+
+window.openIngredientModal = function(id) {
+  STATE.editingIngId = id || null;
+  const m = document.getElementById('ingModal');
+  document.getElementById('ingModalTitle').textContent = id ? '材料を編集' : '材料を追加';
+  document.getElementById('ingDeleteBtn').style.display = id ? 'inline-block' : 'none';
+  if (id && STATE.ingredients[id]) {
+    const v = STATE.ingredients[id];
+    document.getElementById('ingCode').value = v.code || '';
+    document.getElementById('ingName').value = v.name || '';
+    document.getElementById('ingSupplier').value = v.supplier || '';
+    document.getElementById('ingPrice').value = v.purchasePrice || '';
+    document.getElementById('ingPurchaseUnit').value = v.purchaseUnit || '';
+    document.getElementById('ingCapacity').value = v.capacity || '';
+    document.getElementById('ingCapacityUnit').value = v.capacityUnit || 'kg';
+    document.getElementById('ingNote').value = v.note || '';
+  } else {
+    document.getElementById('ingCode').value = nextCode('M', STATE.ingredients);
+    ['ingName','ingSupplier','ingPrice','ingPurchaseUnit','ingCapacity','ingNote'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('ingCapacityUnit').value = 'kg';
+  }
+  updateGramPrice();
+  m.classList.add('active');
+};
+
+window.closeIngredientModal = function() {
+  document.getElementById('ingModal').classList.remove('active');
+  STATE.editingIngId = null;
+};
+
+window.updateGramPrice = function() {
+  const price = parseFloat(document.getElementById('ingPrice').value) || 0;
+  const cap = parseFloat(document.getElementById('ingCapacity').value) || 0;
+  const unit = document.getElementById('ingCapacityUnit').value;
+  const baseAmount = toBaseAmount(cap, unit);
+  const gPrice = baseAmount > 0 ? price / baseAmount : 0;
+  const baseUnit = (unit === 'kg' || unit === 'g') ? 'g' : (unit === 'L' || unit === 'ml') ? 'ml' : unit;
+  document.getElementById('ingGramPrice').value = gPrice ? `¥${gPrice.toFixed(4)} / ${baseUnit}` : '';
+};
+
+window.saveIngredient = async function() {
+  const name = document.getElementById('ingName').value.trim();
+  const price = parseFloat(document.getElementById('ingPrice').value);
+  const cap = parseFloat(document.getElementById('ingCapacity').value);
+  if (!name) return toast('材料名を入力してください');
+  if (isNaN(price)) return toast('仕入れ値を入力してください');
+  if (isNaN(cap) || cap <= 0) return toast('内容量を入力してください');
+
+  const code = document.getElementById('ingCode').value;
+  const unit = document.getElementById('ingCapacityUnit').value;
+  const baseAmount = toBaseAmount(cap, unit);
+  const gramPrice = baseAmount > 0 ? price / baseAmount : 0;
+
+  const data = {
+    code,
+    name,
+    supplier: document.getElementById('ingSupplier').value.trim(),
+    purchasePrice: price,
+    purchaseUnit: document.getElementById('ingPurchaseUnit').value.trim(),
+    capacity: cap,
+    capacityUnit: unit,
+    gramPrice,
+    note: document.getElementById('ingNote').value.trim(),
+    updatedAt: Date.now()
+  };
+
+  try {
+    const { db, ref, set, push } = window._fb;
+    if (STATE.editingIngId) {
+      await set(ref(db, 'ingredients/' + STATE.editingIngId), data);
+    } else {
+      const newRef = push(ref(db, 'ingredients'));
+      await set(newRef, data);
+    }
+    toast('保存しました');
+    closeIngredientModal();
+  } catch (e) {
+    toast('保存に失敗：' + e.message);
+  }
+};
+
+window.deleteIngredient = async function() {
+  if (!STATE.editingIngId) return;
+  if (!confirm('この材料を削除しますか？\n※レシピで使用中の場合は計算がずれる可能性があります')) return;
+  try {
+    const { db, ref, remove } = window._fb;
+    await remove(ref(db, 'ingredients/' + STATE.editingIngId));
+    toast('削除しました');
+    closeIngredientModal();
+  } catch (e) {
+    toast('削除に失敗：' + e.message);
+  }
+};
+
+// ==========================================================
+// 資材マスタ
+// ==========================================================
+function renderPackaging() {
+  const tbody = document.getElementById('pkgTbody');
+  const q = (document.getElementById('pkgSearch').value || '').toLowerCase().trim();
+  const arr = Object.entries(STATE.packaging).map(([id, v]) => ({ id, ...v }));
+  const filtered = arr.filter(v => {
+    if (!q) return true;
+    return (v.name || '').toLowerCase().includes(q)
+      || (v.code || '').toLowerCase().includes(q)
+      || (v.supplier || '').toLowerCase().includes(q);
+  });
+  filtered.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+  document.getElementById('pkgCount').textContent = filtered.length + ' 件';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">資材が登録されていません</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(v => `
+    <tr>
+      <td class="code-cell">${v.code || ''}</td>
+      <td>${escapeHtml(v.name || '')}</td>
+      <td>${escapeHtml(v.supplier || '')}</td>
+      <td class="num-cell">¥${fmt(v.purchasePrice)}</td>
+      <td class="num-cell">${fmt(v.capacity)} ${v.capacityUnit || ''}</td>
+      <td class="num-cell">¥${fmt(v.unitPrice, 3)}</td>
+      <td style="color:var(--text-muted); font-size:11px;">${fmtDate(v.updatedAt)}</td>
+      <td class="action-cell"><button class="btn btn-sm btn-ghost" onclick="openPackagingModal('${v.id}')">編集</button></td>
+    </tr>
+  `).join('');
+}
+
+window.openPackagingModal = function(id) {
+  STATE.editingPkgId = id || null;
+  document.getElementById('pkgModalTitle').textContent = id ? '資材を編集' : '資材を追加';
+  document.getElementById('pkgDeleteBtn').style.display = id ? 'inline-block' : 'none';
+  if (id && STATE.packaging[id]) {
+    const v = STATE.packaging[id];
+    document.getElementById('pkgCode').value = v.code || '';
+    document.getElementById('pkgName').value = v.name || '';
+    document.getElementById('pkgSupplier').value = v.supplier || '';
+    document.getElementById('pkgPrice').value = v.purchasePrice || '';
+    document.getElementById('pkgPurchaseUnit').value = v.purchaseUnit || '';
+    document.getElementById('pkgCapacity').value = v.capacity || '';
+    document.getElementById('pkgCapacityUnit').value = v.capacityUnit || '枚';
+    document.getElementById('pkgNote').value = v.note || '';
+  } else {
+    document.getElementById('pkgCode').value = nextCode('P', STATE.packaging);
+    ['pkgName','pkgSupplier','pkgPrice','pkgPurchaseUnit','pkgCapacity','pkgNote'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('pkgCapacityUnit').value = '枚';
+  }
+  updatePkgUnitPrice();
+  document.getElementById('pkgModal').classList.add('active');
+};
+
+window.closePackagingModal = function() {
+  document.getElementById('pkgModal').classList.remove('active');
+  STATE.editingPkgId = null;
+};
+
+window.updatePkgUnitPrice = function() {
+  const price = parseFloat(document.getElementById('pkgPrice').value) || 0;
+  const cap = parseFloat(document.getElementById('pkgCapacity').value) || 0;
+  const unit = document.getElementById('pkgCapacityUnit').value;
+  const uPrice = cap > 0 ? price / cap : 0;
+  document.getElementById('pkgUnitPrice').value = uPrice ? `¥${uPrice.toFixed(4)} / ${unit}` : '';
+};
+
+window.savePackaging = async function() {
+  const name = document.getElementById('pkgName').value.trim();
+  const price = parseFloat(document.getElementById('pkgPrice').value);
+  const cap = parseFloat(document.getElementById('pkgCapacity').value);
+  if (!name) return toast('資材名を入力してください');
+  if (isNaN(price)) return toast('仕入れ値を入力してください');
+  if (isNaN(cap) || cap <= 0) return toast('入数を入力してください');
+
+  const code = document.getElementById('pkgCode').value;
+  const unit = document.getElementById('pkgCapacityUnit').value;
+  const unitPrice = cap > 0 ? price / cap : 0;
+
+  const data = {
+    code,
+    name,
+    supplier: document.getElementById('pkgSupplier').value.trim(),
+    purchasePrice: price,
+    purchaseUnit: document.getElementById('pkgPurchaseUnit').value.trim(),
+    capacity: cap,
+    capacityUnit: unit,
+    unitPrice,
+    note: document.getElementById('pkgNote').value.trim(),
+    updatedAt: Date.now()
+  };
+
+  try {
+    const { db, ref, set, push } = window._fb;
+    if (STATE.editingPkgId) {
+      await set(ref(db, 'packaging/' + STATE.editingPkgId), data);
+    } else {
+      const newRef = push(ref(db, 'packaging'));
+      await set(newRef, data);
+    }
+    toast('保存しました');
+    closePackagingModal();
+  } catch (e) {
+    toast('保存に失敗：' + e.message);
+  }
+};
+
+window.deletePackaging = async function() {
+  if (!STATE.editingPkgId) return;
+  if (!confirm('この資材を削除しますか？')) return;
+  try {
+    const { db, ref, remove } = window._fb;
+    await remove(ref(db, 'packaging/' + STATE.editingPkgId));
+    toast('削除しました');
+    closePackagingModal();
+  } catch (e) {
+    toast('削除に失敗：' + e.message);
+  }
+};
+
+// ==========================================================
+// レシピ一覧
+// ==========================================================
+function renderRecipes() {
+  const tbody = document.getElementById('recipesTbody');
+  if (!tbody) return;
+  const q = (document.getElementById('recipeSearch').value || '').toLowerCase().trim();
+  const arr = Object.entries(STATE.recipes).map(([id, v]) => ({ id, ...v }));
+  const filtered = arr.filter(v => {
+    if (!q) return true;
+    return (v.name || '').toLowerCase().includes(q) || (v.code || '').toLowerCase().includes(q);
+  });
+  filtered.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  document.getElementById('recipeCount').textContent = filtered.length + ' 件';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">レシピが登録されていません</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(v => {
+    const calc = calcRecipeCost(v);
+    const rate = (calc.perTotalCost > 0 && v.salePrice > 0) ? (calc.perTotalCost / v.salePrice * 100) : null;
+    return `
+      <tr>
+        <td class="code-cell">${v.code || ''}</td>
+        <td>${escapeHtml(v.name || '')}</td>
+        <td class="num-cell">${v.yieldQty || 0} 個</td>
+        <td class="num-cell">¥${fmt(calc.perTotalCost, 1)}</td>
+        <td class="num-cell">${v.salePrice ? '¥' + fmt(v.salePrice) : '-'}</td>
+        <td class="num-cell">${rate !== null ? rate.toFixed(1) + '%' : '-'}</td>
+        <td style="color:var(--text-muted); font-size:11px;">${fmtDate(v.updatedAt)}</td>
+        <td class="action-cell"><button class="btn btn-sm btn-ghost" onclick="openRecipeEditor('${v.id}')">編集</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function calcRecipeCost(recipe) {
+  let foodCost = 0;
+  let totalWeight = 0;
+
+  (recipe.parts || []).forEach(part => {
+    (part.items || []).forEach(item => {
+      const ing = findByCode(STATE.ingredients, item.ingredientCode);
+      if (!ing) return;
+      const baseAmount = toBaseAmount(item.amount || 0, item.unit || 'g');
+      const yieldRate = (item.yieldRate || 100) / 100;
+      const cost = baseAmount * (ing.gramPrice || 0) / yieldRate;
+      foodCost += cost;
+      totalWeight += baseAmount;
+    });
+  });
+
+  let pkgCost = 0;
+  (recipe.packagingItems || []).forEach(item => {
+    const pkg = findByCode(STATE.packaging, item.packagingCode);
+    if (!pkg) return;
+    pkgCost += (item.amount || 0) * (pkg.unitPrice || 0);
+  });
+
+  const yieldQty = recipe.yieldQty || 1;
+  return {
+    foodCost,
+    pkgCost,
+    totalCost: foodCost + pkgCost,
+    totalWeight,
+    perFoodCost: foodCost / yieldQty,
+    perPkgCost: pkgCost / yieldQty,
+    perTotalCost: (foodCost + pkgCost) / yieldQty,
+    perWeight: totalWeight / yieldQty
+  };
+}
+
+function findByCode(obj, code) {
+  return Object.values(obj || {}).find(v => v.code === code);
+}
+
+// ==========================================================
+// レシピ編集
+// ==========================================================
+window.openRecipeEditor = function(id) {
+  STATE.editingRecipe = id ? { id, ...JSON.parse(JSON.stringify(STATE.recipes[id] || {})) } : {
+    code: nextCode('R', STATE.recipes),
+    name: '',
+    yieldQty: 1,
+    salePrice: 0,
+    parts: [{ partName: '', items: [] }],
+    packagingItems: []
+  };
+
+  document.getElementById('recipeEditorTitle').innerHTML = (id ? '編集' : '新規レシピ') + ' <span class="en">' + (STATE.editingRecipe.code || '') + '</span>';
+  document.getElementById('rcpName').value = STATE.editingRecipe.name || '';
+  document.getElementById('rcpYield').value = STATE.editingRecipe.yieldQty || '';
+  document.getElementById('rcpSalePrice').value = STATE.editingRecipe.salePrice || '';
+  document.getElementById('recipeDeleteBtn').style.display = id ? 'inline-block' : 'none';
+
+  renderParts();
+  renderPackagingItems();
+  calcRecipe();
+  switchView('recipe-editor');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('[data-view="recipes"]').classList.add('active');
+};
+
+window.closeRecipeEditor = function() {
+  STATE.editingRecipe = null;
+  switchView('recipes');
+};
+
+function renderParts() {
+  const container = document.getElementById('partsContainer');
+  if (!STATE.editingRecipe.parts) STATE.editingRecipe.parts = [];
+
+  container.innerHTML = STATE.editingRecipe.parts.map((part, pi) => {
+    const itemsHtml = (part.items || []).map((item, ii) => itemRowHtml(item, pi, ii)).join('');
+    const partTotal = calcPartCost(part);
+    return `
+      <div class="part-block">
+        <div class="part-header">
+          <input type="text" class="part-name-input" placeholder="パーツ名（例：サブレブルトンヌ）" value="${escapeHtml(part.partName || '')}" oninput="updatePartName(${pi}, this.value)">
+          <span class="part-total">¥${fmt(partTotal, 1)}</span>
+          <button class="item-remove" onclick="removePart(${pi})" title="パーツ削除">×</button>
+        </div>
+        <div class="item-row" style="font-size:10px; color:var(--text-muted); border-bottom:1px solid var(--line); padding-bottom:4px;">
+          <div>材料</div><div>使用量</div><div>単位</div><div>歩留%</div><div style="text-align:right;">金額</div><div></div>
+        </div>
+        ${itemsHtml || ''}
+        <button class="add-item-btn" onclick="addItem(${pi})">＋ 材料を追加</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function itemRowHtml(item, pi, ii) {
+  const ing = findByCode(STATE.ingredients, item.ingredientCode);
+  const baseAmount = toBaseAmount(item.amount || 0, item.unit || 'g');
+  const yieldRate = (item.yieldRate || 100) / 100;
+  const cost = ing ? baseAmount * (ing.gramPrice || 0) / yieldRate : 0;
+  return `
+    <div class="item-row" data-pi="${pi}" data-ii="${ii}">
+      <div class="autocomplete-wrap">
+        <input type="text" class="ing-search" placeholder="材料を検索…"
+          value="${ing ? escapeHtml(ing.name) : escapeHtml(item.ingredientCode || '')}"
+          oninput="searchIngredient(this, ${pi}, ${ii})"
+          onfocus="searchIngredient(this, ${pi}, ${ii})"
+          onblur="setTimeout(() => hideAutocomplete(this), 200)">
+        <div class="autocomplete-list"></div>
+      </div>
+      <input type="number" step="0.01" placeholder="使用量" value="${item.amount || ''}" oninput="updateItem(${pi}, ${ii}, 'amount', this.value)">
+      <select onchange="updateItem(${pi}, ${ii}, 'unit', this.value)">
+        ${['g','kg','ml','L','個','本','枚'].map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+      </select>
+      <input type="number" step="1" min="1" max="100" placeholder="100" value="${item.yieldRate || 100}" oninput="updateItem(${pi}, ${ii}, 'yieldRate', this.value)">
+      <div class="item-amount-display">¥${fmt(cost, 2)}</div>
+      <button class="item-remove" onclick="removeItem(${pi}, ${ii})">×</button>
+    </div>
+  `;
+}
+
+function renderPackagingItems() {
+  const container = document.getElementById('packagingItems');
+  if (!STATE.editingRecipe.packagingItems) STATE.editingRecipe.packagingItems = [];
+
+  if (STATE.editingRecipe.packagingItems.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="item-row" style="font-size:10px; color:var(--text-muted); border-bottom:1px solid var(--line); padding-bottom:4px;">
+      <div>資材</div><div>使用数</div><div>単位</div><div></div><div style="text-align:right;">金額</div><div></div>
+    </div>
+  ` + STATE.editingRecipe.packagingItems.map((item, i) => {
+    const pkg = findByCode(STATE.packaging, item.packagingCode);
+    const cost = pkg ? (item.amount || 0) * (pkg.unitPrice || 0) : 0;
+    return `
+      <div class="item-row">
+        <div class="autocomplete-wrap">
+          <input type="text" class="pkg-search" placeholder="資材を検索…"
+            value="${pkg ? escapeHtml(pkg.name) : escapeHtml(item.packagingCode || '')}"
+            oninput="searchPackaging(this, ${i})"
+            onfocus="searchPackaging(this, ${i})"
+            onblur="setTimeout(() => hideAutocomplete(this), 200)">
+          <div class="autocomplete-list"></div>
+        </div>
+        <input type="number" step="1" placeholder="数量" value="${item.amount || ''}" oninput="updatePackagingItem(${i}, 'amount', this.value)">
+        <div style="font-size:11px; color:var(--text-muted); display:flex; align-items:center;">${pkg ? pkg.capacityUnit : ''}</div>
+        <div></div>
+        <div class="item-amount-display">¥${fmt(cost, 2)}</div>
+        <button class="item-remove" onclick="removePackagingItem(${i})">×</button>
+      </div>
+    `;
+  }).join('');
+}
+
+window.addPart = function() {
+  if (!STATE.editingRecipe.parts) STATE.editingRecipe.parts = [];
+  STATE.editingRecipe.parts.push({ partName: '', items: [] });
+  renderParts();
+};
+
+window.removePart = function(pi) {
+  if (!confirm('このパーツを削除しますか？')) return;
+  STATE.editingRecipe.parts.splice(pi, 1);
+  renderParts();
+  calcRecipe();
+};
+
+window.updatePartName = function(pi, value) {
+  STATE.editingRecipe.parts[pi].partName = value;
+};
+
+window.addItem = function(pi) {
+  STATE.editingRecipe.parts[pi].items.push({
+    ingredientCode: '', amount: 0, unit: 'g', yieldRate: 100
+  });
+  renderParts();
+};
+
+window.removeItem = function(pi, ii) {
+  STATE.editingRecipe.parts[pi].items.splice(ii, 1);
+  renderParts();
+  calcRecipe();
+};
+
+window.updateItem = function(pi, ii, key, value) {
+  if (key === 'amount' || key === 'yieldRate') value = parseFloat(value) || 0;
+  STATE.editingRecipe.parts[pi].items[ii][key] = value;
+  if (key === 'amount' || key === 'unit' || key === 'yieldRate') {
+    const partBlock = document.querySelectorAll('.part-block')[pi];
+    if (partBlock) {
+      const ing = findByCode(STATE.ingredients, STATE.editingRecipe.parts[pi].items[ii].ingredientCode);
+      const item = STATE.editingRecipe.parts[pi].items[ii];
+      const baseAmount = toBaseAmount(item.amount || 0, item.unit || 'g');
+      const yieldRate = (item.yieldRate || 100) / 100;
+      const cost = ing ? baseAmount * (ing.gramPrice || 0) / yieldRate : 0;
+      const displays = partBlock.querySelectorAll('.item-amount-display');
+      if (displays[ii]) displays[ii].textContent = '¥' + fmt(cost, 2);
+      const partTotal = calcPartCost(STATE.editingRecipe.parts[pi]);
+      partBlock.querySelector('.part-total').textContent = '¥' + fmt(partTotal, 1);
+    }
+    calcRecipe();
+  }
+};
+
+window.addPackagingItem = function() {
+  if (!STATE.editingRecipe.packagingItems) STATE.editingRecipe.packagingItems = [];
+  STATE.editingRecipe.packagingItems.push({ packagingCode: '', amount: 1 });
+  renderPackagingItems();
+};
+
+window.removePackagingItem = function(i) {
+  STATE.editingRecipe.packagingItems.splice(i, 1);
+  renderPackagingItems();
+  calcRecipe();
+};
+
+window.updatePackagingItem = function(i, key, value) {
+  if (key === 'amount') value = parseFloat(value) || 0;
+  STATE.editingRecipe.packagingItems[i][key] = value;
+  renderPackagingItems();
+  calcRecipe();
+};
+
+function calcPartCost(part) {
+  let cost = 0;
+  (part.items || []).forEach(item => {
+    const ing = findByCode(STATE.ingredients, item.ingredientCode);
+    if (!ing) return;
+    const baseAmount = toBaseAmount(item.amount || 0, item.unit || 'g');
+    const yieldRate = (item.yieldRate || 100) / 100;
+    cost += baseAmount * (ing.gramPrice || 0) / yieldRate;
+  });
+  return cost;
+}
+
+// オートコンプリート
+window.searchIngredient = function(input, pi, ii) {
+  const wrap = input.parentElement;
+  const list = wrap.querySelector('.autocomplete-list');
+  const q = input.value.toLowerCase().trim();
+  const items = Object.values(STATE.ingredients);
+  const results = q ? items.filter(v => (v.name || '').toLowerCase().includes(q) || (v.code || '').toLowerCase().includes(q)) : items;
+  results.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+  if (results.length === 0) {
+    list.classList.remove('active');
+    return;
+  }
+  list.innerHTML = results.slice(0, 20).map(v => `
+    <div class="autocomplete-item" onmousedown="selectIngredient(${pi}, ${ii}, '${v.code}')">
+      <span class="ai-code">${v.code}</span>${escapeHtml(v.name)}
+      <span class="ai-price">¥${fmt(v.gramPrice, 3)}/g</span>
+    </div>
+  `).join('');
+  list.classList.add('active');
+};
+
+window.selectIngredient = function(pi, ii, code) {
+  STATE.editingRecipe.parts[pi].items[ii].ingredientCode = code;
+  renderParts();
+  calcRecipe();
+};
+
+window.searchPackaging = function(input, i) {
+  const wrap = input.parentElement;
+  const list = wrap.querySelector('.autocomplete-list');
+  const q = input.value.toLowerCase().trim();
+  const items = Object.values(STATE.packaging);
+  const results = q ? items.filter(v => (v.name || '').toLowerCase().includes(q) || (v.code || '').toLowerCase().includes(q)) : items;
+  results.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+  if (results.length === 0) {
+    list.classList.remove('active');
+    return;
+  }
+  list.innerHTML = results.slice(0, 20).map(v => `
+    <div class="autocomplete-item" onmousedown="selectPackaging(${i}, '${v.code}')">
+      <span class="ai-code">${v.code}</span>${escapeHtml(v.name)}
+      <span class="ai-price">¥${fmt(v.unitPrice, 3)}</span>
+    </div>
+  `).join('');
+  list.classList.add('active');
+};
+
+window.selectPackaging = function(i, code) {
+  STATE.editingRecipe.packagingItems[i].packagingCode = code;
+  renderPackagingItems();
+  calcRecipe();
+};
+
+window.hideAutocomplete = function(input) {
+  const wrap = input.parentElement;
+  const list = wrap.querySelector('.autocomplete-list');
+  if (list) list.classList.remove('active');
+};
+
+window.calcRecipe = function() {
+  if (!STATE.editingRecipe) return;
+  STATE.editingRecipe.yieldQty = parseFloat(document.getElementById('rcpYield').value) || 1;
+  STATE.editingRecipe.salePrice = parseFloat(document.getElementById('rcpSalePrice').value) || 0;
+
+  const calc = calcRecipeCost(STATE.editingRecipe);
+  document.getElementById('sumFoodCost').textContent = '¥ ' + fmt(calc.foodCost, 1);
+  document.getElementById('sumPkgCost').textContent = '¥ ' + fmt(calc.pkgCost, 1);
+  document.getElementById('sumTotalCost').textContent = '¥ ' + fmt(calc.totalCost, 1);
+  document.getElementById('perFoodCost').textContent = '¥ ' + fmt(calc.perFoodCost, 2);
+  document.getElementById('perPkgCost').textContent = '¥ ' + fmt(calc.perPkgCost, 2);
+  document.getElementById('perTotalCost').textContent = '¥ ' + Math.round(calc.perTotalCost);
+  document.getElementById('totalWeight').textContent = fmt(calc.totalWeight, 1) + ' g';
+  document.getElementById('perWeight').textContent = fmt(calc.perWeight, 2) + ' g';
+
+  const sale = STATE.editingRecipe.salePrice;
+  if (sale > 0) {
+    document.getElementById('profitSection').style.display = 'block';
+    const rate = calc.perTotalCost / sale * 100;
+    const profit = sale - calc.perTotalCost;
+    document.getElementById('costRate').textContent = rate.toFixed(1) + ' %';
+    document.getElementById('profitPer').textContent = '¥ ' + Math.round(profit);
+    document.getElementById('targetCostBox').style.display = 'block';
+    document.getElementById('targetCostValue').textContent = '¥ ' + Math.round(sale * 0.3);
+  } else {
+    document.getElementById('profitSection').style.display = 'none';
+    document.getElementById('targetCostBox').style.display = 'none';
+  }
+};
+
+window.saveRecipe = async function() {
+  const name = document.getElementById('rcpName').value.trim();
+  const yieldQty = parseFloat(document.getElementById('rcpYield').value);
+  if (!name) return toast('レシピ名を入力してください');
+  if (isNaN(yieldQty) || yieldQty <= 0) return toast('仕上り個数を入力してください');
+
+  const data = {
+    code: STATE.editingRecipe.code,
+    name,
+    yieldQty,
+    salePrice: parseFloat(document.getElementById('rcpSalePrice').value) || 0,
+    parts: (STATE.editingRecipe.parts || []).filter(p => (p.items || []).length > 0 || p.partName),
+    packagingItems: STATE.editingRecipe.packagingItems || [],
+    updatedAt: Date.now()
+  };
+
+  try {
+    const { db, ref, set, push } = window._fb;
+    if (STATE.editingRecipe.id) {
+      await set(ref(db, 'recipes/' + STATE.editingRecipe.id), data);
+    } else {
+      const newRef = push(ref(db, 'recipes'));
+      await set(newRef, data);
+      STATE.editingRecipe.id = newRef.key;
+    }
+    toast('保存しました');
+    closeRecipeEditor();
+  } catch (e) {
+    toast('保存に失敗：' + e.message);
+  }
+};
+
+window.deleteRecipe = async function() {
+  if (!STATE.editingRecipe || !STATE.editingRecipe.id) return;
+  if (!confirm('このレシピを削除しますか？')) return;
+  try {
+    const { db, ref, remove } = window._fb;
+    await remove(ref(db, 'recipes/' + STATE.editingRecipe.id));
+    toast('削除しました');
+    closeRecipeEditor();
+  } catch (e) {
+    toast('削除に失敗：' + e.message);
+  }
+};
+
+// ==========================================================
+// ユーティリティ
+// ==========================================================
+function fmt(n, digits) {
+  if (n === null || n === undefined || isNaN(n)) return '0';
+  digits = digits === undefined ? 0 : digits;
+  return Number(n).toLocaleString('ja-JP', { minimumFractionDigits: 0, maximumFractionDigits: digits });
+}
+
+function fmtDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return `${d.getMonth()+1}/${d.getDate()}`;
+}
+
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+</script>
+</body>
+</html>
