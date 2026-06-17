@@ -781,6 +781,132 @@ textarea { resize: vertical; min-height: 60px; }
   .tabs { font-size: 12px; }
   .tab { padding: 6px 12px; }
 }
+
+/* アレルゲンチェックボックス */
+.allergen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.allergen-grid label.allergen-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 0;
+  font-weight: 400;
+  transition: all 0.15s;
+}
+
+.allergen-grid label.allergen-check:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-soft);
+}
+
+.allergen-grid label.allergen-check.checked {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.allergen-grid label.allergen-check.specified::after {
+  content: '※';
+  color: var(--red);
+  margin-left: 2px;
+  font-size: 10px;
+}
+
+.allergen-grid input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.allergen-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-soft);
+  border-radius: 10px;
+  font-size: 11px;
+  margin: 2px;
+  color: var(--accent);
+}
+
+.allergen-tag.specified {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
+  font-weight: 500;
+}
+
+/* ラベルプレビュー */
+.label-preview {
+  background: #fff;
+  border: 2px solid #000;
+  padding: 16px;
+  font-family: "Hiragino Sans", "Meiryo", sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #000;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.label-preview h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #000;
+  padding-bottom: 4px;
+  font-weight: 600;
+}
+
+.label-preview table.nut-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+}
+
+.label-preview table.nut-table td {
+  padding: 3px 6px;
+  border: 1px solid #000;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.label-preview table.nut-table td:first-child {
+  width: 60%;
+}
+
+.label-preview table.nut-table td:last-child {
+  text-align: right;
+}
+
+.label-preview .label-section {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #999;
+}
+
+.label-preview .label-label {
+  font-weight: 600;
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+.label-preview .label-value {
+  font-size: 11px;
+  line-height: 1.6;
+}
 </style>
 </head>
 <body>
@@ -928,6 +1054,23 @@ textarea { resize: vertical; min-height: 60px; }
           </div>
         </div>
 
+        <div class="recipe-header-form" style="margin-top:0; padding-top:0; border-top:none;">
+          <div class="form-row">
+            <label>仕上り歩留率（%）</label>
+            <input type="number" id="rcpYieldRate" placeholder="100" step="0.1" min="1" max="200" value="100" oninput="calcRecipe()">
+            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">仕上り重量÷仕込み重量×100。焼成で20%減なら80を入力</div>
+          </div>
+          <div class="form-row">
+            <label>1個重量実測（g・任意）</label>
+            <input type="number" id="rcpUnitWeight" placeholder="自動" step="0.1" min="0" oninput="calcRecipe()">
+            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">未入力時は自動計算値を使用</div>
+          </div>
+          <div class="form-row">
+            <label>商品コード（任意）</label>
+            <input type="text" id="rcpProductCode" placeholder="例：KR-001">
+          </div>
+        </div>
+
         <div class="section-title">構成パーツ</div>
         <div id="partsContainer"></div>
         <button class="add-part-btn" onclick="addPart()">＋ パーツを追加（サブレ生地・クリーム・ジュレなど）</button>
@@ -986,12 +1129,61 @@ textarea { resize: vertical; min-height: 60px; }
         <div class="summary-section">
           <div class="summary-section-label">仕上り重量</div>
           <div class="summary-row">
-            <span>食材総重量</span><span class="value" id="totalWeight">0 g</span>
+            <span>食材仕込み重量</span><span class="value" id="totalWeight">0 g</span>
+          </div>
+          <div class="summary-row">
+            <span>仕上り重量</span><span class="value" id="finishedWeight">0 g</span>
           </div>
           <div class="summary-row">
             <span>1個あたり</span><span class="value" id="perWeight">0 g</span>
           </div>
         </div>
+
+        <div class="summary-section" id="nutritionSection">
+          <div class="summary-section-label">栄養成分（100gあたり）</div>
+          <div id="nutritionWarning" style="display:none; font-size:11px; color:var(--red); background:var(--red-soft); padding:6px 8px; border-radius:4px; margin-bottom:8px;"></div>
+          <div class="summary-row">
+            <span>エネルギー</span><span class="value" id="nutEnergy100">- kcal</span>
+          </div>
+          <div class="summary-row">
+            <span>たんぱく質</span><span class="value" id="nutProtein100">- g</span>
+          </div>
+          <div class="summary-row">
+            <span>脂質</span><span class="value" id="nutFat100">- g</span>
+          </div>
+          <div class="summary-row">
+            <span>炭水化物</span><span class="value" id="nutCarb100">- g</span>
+          </div>
+          <div class="summary-row">
+            <span>食塩相当量</span><span class="value" id="nutSalt100">- g</span>
+          </div>
+        </div>
+
+        <div class="summary-section" id="nutritionPerSection">
+          <div class="summary-section-label">栄養成分（1個あたり）</div>
+          <div class="summary-row">
+            <span>エネルギー</span><span class="value" id="nutEnergyPer">- kcal</span>
+          </div>
+          <div class="summary-row">
+            <span>たんぱく質</span><span class="value" id="nutProteinPer">- g</span>
+          </div>
+          <div class="summary-row">
+            <span>脂質</span><span class="value" id="nutFatPer">- g</span>
+          </div>
+          <div class="summary-row">
+            <span>炭水化物</span><span class="value" id="nutCarbPer">- g</span>
+          </div>
+          <div class="summary-row">
+            <span>食塩相当量</span><span class="value" id="nutSaltPer">- g</span>
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <div class="summary-section-label">アレルゲン（自動集約）</div>
+          <div id="allergenSummary" style="font-size:12px; line-height:1.8; padding:8px 0;">使用材料を選択してください</div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="openLabelPreview()">表示ラベルをプレビュー</button>
       </aside>
     </div>
   </section>
@@ -1048,6 +1240,36 @@ textarea { resize: vertical; min-height: 60px; }
           <label>g（または基準単位）あたり単価</label>
           <input type="text" id="ingGramPrice" readonly>
         </div>
+
+        <div class="form-row full" style="margin-top:8px; padding-top:14px; border-top:1px solid var(--line);">
+          <label style="font-size:13px; color:var(--text); font-weight:600; letter-spacing:0.08em; margin-bottom:8px;">栄養成分（100gあたり）</label>
+        </div>
+        <div class="form-row">
+          <label>エネルギー（kcal）</label>
+          <input type="number" id="ingEnergy" step="0.1" min="0" placeholder="例：350">
+        </div>
+        <div class="form-row">
+          <label>たんぱく質（g）</label>
+          <input type="number" id="ingProtein" step="0.01" min="0" placeholder="例：5.2">
+        </div>
+        <div class="form-row">
+          <label>脂質（g）</label>
+          <input type="number" id="ingFat" step="0.01" min="0" placeholder="例：0.3">
+        </div>
+        <div class="form-row">
+          <label>炭水化物（g）</label>
+          <input type="number" id="ingCarb" step="0.01" min="0" placeholder="例：82.5">
+        </div>
+        <div class="form-row">
+          <label>食塩相当量（g）</label>
+          <input type="number" id="ingSalt" step="0.001" min="0" placeholder="例：0.01">
+        </div>
+
+        <div class="form-row full" style="margin-top:8px; padding-top:14px; border-top:1px solid var(--line);">
+          <label style="font-size:13px; color:var(--text); font-weight:600; letter-spacing:0.08em; margin-bottom:8px;">アレルゲン（規格書に記載のあるもの）</label>
+          <div class="allergen-grid" id="ingAllergenGrid"></div>
+        </div>
+
         <div class="form-row full">
           <label>備考</label>
           <textarea id="ingNote" rows="2"></textarea>
@@ -1123,6 +1345,30 @@ textarea { resize: vertical; min-height: 60px; }
   </div>
 </div>
 
+<!-- ラベルプレビューモーダル -->
+<div class="modal" id="labelModal">
+  <div class="modal-content" style="max-width:520px;">
+    <div class="modal-header">
+      <div class="modal-title">栄養成分表示ラベル プレビュー</div>
+      <button class="modal-close" onclick="closeLabelPreview()">×</button>
+    </div>
+    <div class="modal-body" style="background:#f8f7f3;">
+      <div id="labelPreviewArea"></div>
+      <div style="margin-top:18px; padding:12px; background:#fef9e7; border-left:3px solid var(--gold); font-size:11px; line-height:1.7; color:var(--text-soft);">
+        <strong style="color:var(--accent);">注意事項：</strong><br>
+        ・このラベルは計算補助です。実際の包装表示前に社内で再検証してください<br>
+        ・栄養成分は計算値（材料の規格書を仕込み時点で積算）<br>
+        ・水分活性・加熱ロス等は仕上り歩留率で簡易補正しています<br>
+        ・原材料表記順は使用量降順で自動配列していますが、表記揺れは手動確認してください
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeLabelPreview()">閉じる</button>
+      <button class="btn btn-primary" onclick="copyLabelText()">テキストをコピー</button>
+    </div>
+  </div>
+</div>
+
 <!-- ステータス -->
 <div class="status-bar">
   <span class="status-dot" id="statusDot"></span>
@@ -1140,15 +1386,15 @@ import { getDatabase, ref, onValue, set, update, remove, push, get } from "https
 // Firebase 設定 ※あとで実際のプロジェクト情報に差し替え
 // ==========================================================
 const firebaseConfig = {
-  apiKey: "AIzaSyA_wxkFpi0OyKb0ppCmFhaNf5mmWdv5PHo",
-  authDomain: "task-management-ad4ad.firebaseapp.com",
-  databaseURL: "https://task-management-ad4ad-default-rtdb.firebaseio.com",
-  projectId: "task-management-ad4ad",
-  storageBucket: "task-management-ad4ad.firebasestorage.app",
-  messagingSenderId: "10417013615",
-  appId: "1:10417013615:web:08499dea470055e9a21e9a",
-  measurementId: "G-SHZP14MCLG"
+  apiKey: "REPLACE_API_KEY",
+  authDomain: "REPLACE.firebaseapp.com",
+  databaseURL: "https://REPLACE-default-rtdb.firebaseio.com",
+  projectId: "REPLACE",
+  storageBucket: "REPLACE.appspot.com",
+  messagingSenderId: "REPLACE",
+  appId: "REPLACE"
 };
+
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
@@ -1184,6 +1430,41 @@ const UNIT_TO_BASE = {
 function toBaseAmount(amount, unit) {
   return amount * (UNIT_TO_BASE[unit] || 1);
 }
+
+// ==========================================================
+// アレルゲン定義（食品表示法 28品目）
+// specified = true は表示義務8品目（特定原材料）
+// ==========================================================
+const ALLERGENS = [
+  { name: 'えび', specified: true },
+  { name: 'かに', specified: true },
+  { name: 'くるみ', specified: true },
+  { name: '小麦', specified: true },
+  { name: 'そば', specified: true },
+  { name: '卵', specified: true },
+  { name: '乳', specified: true },
+  { name: '落花生', specified: true },
+  { name: 'アーモンド', specified: false },
+  { name: 'あわび', specified: false },
+  { name: 'いか', specified: false },
+  { name: 'いくら', specified: false },
+  { name: 'オレンジ', specified: false },
+  { name: 'カシューナッツ', specified: false },
+  { name: 'キウイフルーツ', specified: false },
+  { name: '牛肉', specified: false },
+  { name: 'ごま', specified: false },
+  { name: 'さけ', specified: false },
+  { name: 'さば', specified: false },
+  { name: '大豆', specified: false },
+  { name: '鶏肉', specified: false },
+  { name: 'バナナ', specified: false },
+  { name: '豚肉', specified: false },
+  { name: 'まつたけ', specified: false },
+  { name: 'もも', specified: false },
+  { name: 'やまいも', specified: false },
+  { name: 'りんご', specified: false },
+  { name: 'ゼラチン', specified: false }
+];
 
 // ==========================================================
 // 認証
@@ -1312,6 +1593,10 @@ window.openIngredientModal = function(id) {
   const m = document.getElementById('ingModal');
   document.getElementById('ingModalTitle').textContent = id ? '材料を編集' : '材料を追加';
   document.getElementById('ingDeleteBtn').style.display = id ? 'inline-block' : 'none';
+
+  // アレルゲンチェックボックスを描画
+  renderAllergenGrid();
+
   if (id && STATE.ingredients[id]) {
     const v = STATE.ingredients[id];
     document.getElementById('ingCode').value = v.code || '';
@@ -1322,14 +1607,37 @@ window.openIngredientModal = function(id) {
     document.getElementById('ingCapacity').value = v.capacity || '';
     document.getElementById('ingCapacityUnit').value = v.capacityUnit || 'kg';
     document.getElementById('ingNote').value = v.note || '';
+    // 栄養成分
+    document.getElementById('ingEnergy').value = v.energy !== undefined ? v.energy : '';
+    document.getElementById('ingProtein').value = v.protein !== undefined ? v.protein : '';
+    document.getElementById('ingFat').value = v.fat !== undefined ? v.fat : '';
+    document.getElementById('ingCarb').value = v.carb !== undefined ? v.carb : '';
+    document.getElementById('ingSalt').value = v.salt !== undefined ? v.salt : '';
+    // アレルゲンチェック復元
+    const allergens = v.allergens || [];
+    document.querySelectorAll('#ingAllergenGrid input[type="checkbox"]').forEach(cb => {
+      cb.checked = allergens.includes(cb.value);
+      cb.closest('label').classList.toggle('checked', cb.checked);
+    });
   } else {
     document.getElementById('ingCode').value = nextCode('M', STATE.ingredients);
-    ['ingName','ingSupplier','ingPrice','ingPurchaseUnit','ingCapacity','ingNote'].forEach(i => document.getElementById(i).value = '');
+    ['ingName','ingSupplier','ingPrice','ingPurchaseUnit','ingCapacity','ingNote',
+     'ingEnergy','ingProtein','ingFat','ingCarb','ingSalt'].forEach(i => document.getElementById(i).value = '');
     document.getElementById('ingCapacityUnit').value = 'kg';
   }
   updateGramPrice();
   m.classList.add('active');
 };
+
+function renderAllergenGrid() {
+  const grid = document.getElementById('ingAllergenGrid');
+  grid.innerHTML = ALLERGENS.map(a => `
+    <label class="allergen-check${a.specified ? ' specified' : ''}">
+      <input type="checkbox" value="${a.name}" onchange="this.closest('label').classList.toggle('checked', this.checked)">
+      ${a.name}
+    </label>
+  `).join('');
+}
 
 window.closeIngredientModal = function() {
   document.getElementById('ingModal').classList.remove('active');
@@ -1359,6 +1667,15 @@ window.saveIngredient = async function() {
   const baseAmount = toBaseAmount(cap, unit);
   const gramPrice = baseAmount > 0 ? price / baseAmount : 0;
 
+  // 栄養成分を取得（空欄はnullとして保存）
+  const parseNum = (id) => {
+    const v = document.getElementById(id).value;
+    return v === '' || v === null ? null : parseFloat(v);
+  };
+
+  // アレルゲン取得
+  const allergens = Array.from(document.querySelectorAll('#ingAllergenGrid input[type="checkbox"]:checked')).map(cb => cb.value);
+
   const data = {
     code,
     name,
@@ -1369,6 +1686,12 @@ window.saveIngredient = async function() {
     capacityUnit: unit,
     gramPrice,
     note: document.getElementById('ingNote').value.trim(),
+    energy: parseNum('ingEnergy'),
+    protein: parseNum('ingProtein'),
+    fat: parseNum('ingFat'),
+    carb: parseNum('ingCarb'),
+    salt: parseNum('ingSalt'),
+    allergens,
     updatedAt: Date.now()
   };
 
@@ -1563,6 +1886,18 @@ function renderRecipes() {
 function calcRecipeCost(recipe) {
   let foodCost = 0;
   let totalWeight = 0;
+  // 栄養成分（仕込み時点、g単位での積算）
+  let nutEnergy = 0;
+  let nutProtein = 0;
+  let nutFat = 0;
+  let nutCarb = 0;
+  let nutSalt = 0;
+  // アレルゲン集約用
+  const allergenSet = new Set();
+  // 栄養成分データが欠けている材料のリスト
+  const missingNutrition = [];
+  // 原材料表記順用（使用量降順）
+  const ingredientUsage = [];
 
   (recipe.parts || []).forEach(part => {
     (part.items || []).forEach(item => {
@@ -1573,6 +1908,21 @@ function calcRecipeCost(recipe) {
       const cost = baseAmount * (ing.gramPrice || 0) / yieldRate;
       foodCost += cost;
       totalWeight += baseAmount;
+
+      // 栄養成分の積算（材料は100gあたり値なので /100）
+      const factor = baseAmount / 100;
+      if (ing.energy !== null && ing.energy !== undefined && !isNaN(ing.energy)) nutEnergy += ing.energy * factor;
+      else if (baseAmount > 0) missingNutrition.push(ing.name);
+      if (ing.protein !== null && ing.protein !== undefined && !isNaN(ing.protein)) nutProtein += ing.protein * factor;
+      if (ing.fat !== null && ing.fat !== undefined && !isNaN(ing.fat)) nutFat += ing.fat * factor;
+      if (ing.carb !== null && ing.carb !== undefined && !isNaN(ing.carb)) nutCarb += ing.carb * factor;
+      if (ing.salt !== null && ing.salt !== undefined && !isNaN(ing.salt)) nutSalt += ing.salt * factor;
+
+      // アレルゲン集約
+      (ing.allergens || []).forEach(a => allergenSet.add(a));
+
+      // 原材料表記順
+      ingredientUsage.push({ name: ing.name, amount: baseAmount });
     });
   });
 
@@ -1584,15 +1934,54 @@ function calcRecipeCost(recipe) {
   });
 
   const yieldQty = recipe.yieldQty || 1;
+  const yieldRate = (recipe.yieldRate || 100) / 100;
+  const finishedWeight = totalWeight * yieldRate;
+  const perWeightAuto = finishedWeight / yieldQty;
+  const perWeight = recipe.unitWeight && recipe.unitWeight > 0 ? recipe.unitWeight : perWeightAuto;
+
+  // 仕上り後の栄養成分（仕込み時の栄養素量はそのまま、ただし重量で割って濃度を出す）
+  const nutPer100Finished = finishedWeight > 0 ? {
+    energy: nutEnergy / finishedWeight * 100,
+    protein: nutProtein / finishedWeight * 100,
+    fat: nutFat / finishedWeight * 100,
+    carb: nutCarb / finishedWeight * 100,
+    salt: nutSalt / finishedWeight * 100
+  } : { energy: 0, protein: 0, fat: 0, carb: 0, salt: 0 };
+
+  // 1個あたり栄養成分 = 100gあたり × 1個重量 / 100
+  const nutPerPiece = {
+    energy: nutPer100Finished.energy * perWeight / 100,
+    protein: nutPer100Finished.protein * perWeight / 100,
+    fat: nutPer100Finished.fat * perWeight / 100,
+    carb: nutPer100Finished.carb * perWeight / 100,
+    salt: nutPer100Finished.salt * perWeight / 100
+  };
+
+  // 原材料表記順（使用量降順、重複名は集約）
+  const usageMap = {};
+  ingredientUsage.forEach(u => {
+    usageMap[u.name] = (usageMap[u.name] || 0) + u.amount;
+  });
+  const sortedIngredients = Object.entries(usageMap)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name]) => name);
+
   return {
     foodCost,
     pkgCost,
     totalCost: foodCost + pkgCost,
     totalWeight,
+    finishedWeight,
     perFoodCost: foodCost / yieldQty,
     perPkgCost: pkgCost / yieldQty,
     perTotalCost: (foodCost + pkgCost) / yieldQty,
-    perWeight: totalWeight / yieldQty
+    perWeight,
+    perWeightAuto,
+    nutPer100Finished,
+    nutPerPiece,
+    allergens: Array.from(allergenSet),
+    missingNutrition: Array.from(new Set(missingNutrition)),
+    sortedIngredients
   };
 }
 
@@ -1609,6 +1998,9 @@ window.openRecipeEditor = function(id) {
     name: '',
     yieldQty: 1,
     salePrice: 0,
+    yieldRate: 100,
+    unitWeight: null,
+    productCode: '',
     parts: [{ partName: '', items: [] }],
     packagingItems: []
   };
@@ -1617,6 +2009,9 @@ window.openRecipeEditor = function(id) {
   document.getElementById('rcpName').value = STATE.editingRecipe.name || '';
   document.getElementById('rcpYield').value = STATE.editingRecipe.yieldQty || '';
   document.getElementById('rcpSalePrice').value = STATE.editingRecipe.salePrice || '';
+  document.getElementById('rcpYieldRate').value = STATE.editingRecipe.yieldRate !== undefined && STATE.editingRecipe.yieldRate !== null ? STATE.editingRecipe.yieldRate : 100;
+  document.getElementById('rcpUnitWeight').value = STATE.editingRecipe.unitWeight || '';
+  document.getElementById('rcpProductCode').value = STATE.editingRecipe.productCode || '';
   document.getElementById('recipeDeleteBtn').style.display = id ? 'inline-block' : 'none';
 
   renderParts();
@@ -1862,6 +2257,9 @@ window.calcRecipe = function() {
   if (!STATE.editingRecipe) return;
   STATE.editingRecipe.yieldQty = parseFloat(document.getElementById('rcpYield').value) || 1;
   STATE.editingRecipe.salePrice = parseFloat(document.getElementById('rcpSalePrice').value) || 0;
+  STATE.editingRecipe.yieldRate = parseFloat(document.getElementById('rcpYieldRate').value) || 100;
+  const unitWeightVal = parseFloat(document.getElementById('rcpUnitWeight').value);
+  STATE.editingRecipe.unitWeight = !isNaN(unitWeightVal) && unitWeightVal > 0 ? unitWeightVal : null;
 
   const calc = calcRecipeCost(STATE.editingRecipe);
   document.getElementById('sumFoodCost').textContent = '¥ ' + fmt(calc.foodCost, 1);
@@ -1871,7 +2269,48 @@ window.calcRecipe = function() {
   document.getElementById('perPkgCost').textContent = '¥ ' + fmt(calc.perPkgCost, 2);
   document.getElementById('perTotalCost').textContent = '¥ ' + Math.round(calc.perTotalCost);
   document.getElementById('totalWeight').textContent = fmt(calc.totalWeight, 1) + ' g';
-  document.getElementById('perWeight').textContent = fmt(calc.perWeight, 2) + ' g';
+  document.getElementById('finishedWeight').textContent = fmt(calc.finishedWeight, 1) + ' g';
+  document.getElementById('perWeight').textContent = fmt(calc.perWeight, 2) + ' g' + (STATE.editingRecipe.unitWeight ? '（実測）' : '');
+
+  // 栄養成分表示
+  const n100 = calc.nutPer100Finished;
+  const np = calc.nutPerPiece;
+  document.getElementById('nutEnergy100').textContent = fmt(n100.energy, 1) + ' kcal';
+  document.getElementById('nutProtein100').textContent = fmt(n100.protein, 2) + ' g';
+  document.getElementById('nutFat100').textContent = fmt(n100.fat, 2) + ' g';
+  document.getElementById('nutCarb100').textContent = fmt(n100.carb, 2) + ' g';
+  document.getElementById('nutSalt100').textContent = fmt(n100.salt, 3) + ' g';
+  document.getElementById('nutEnergyPer').textContent = fmt(np.energy, 1) + ' kcal';
+  document.getElementById('nutProteinPer').textContent = fmt(np.protein, 2) + ' g';
+  document.getElementById('nutFatPer').textContent = fmt(np.fat, 2) + ' g';
+  document.getElementById('nutCarbPer').textContent = fmt(np.carb, 2) + ' g';
+  document.getElementById('nutSaltPer').textContent = fmt(np.salt, 3) + ' g';
+
+  // 栄養成分が欠けている材料を警告
+  const warn = document.getElementById('nutritionWarning');
+  if (calc.missingNutrition.length > 0) {
+    warn.style.display = 'block';
+    warn.textContent = '栄養成分未入力の材料：' + calc.missingNutrition.join('、');
+  } else {
+    warn.style.display = 'none';
+  }
+
+  // アレルゲン表示
+  const allergenSummary = document.getElementById('allergenSummary');
+  if (calc.allergens.length > 0) {
+    // 表示義務8品目を先頭に
+    const sorted = [...calc.allergens].sort((a, b) => {
+      const aSpec = ALLERGENS.find(x => x.name === a)?.specified ? 0 : 1;
+      const bSpec = ALLERGENS.find(x => x.name === b)?.specified ? 0 : 1;
+      return aSpec - bSpec;
+    });
+    allergenSummary.innerHTML = sorted.map(a => {
+      const isSpec = ALLERGENS.find(x => x.name === a)?.specified;
+      return `<span class="allergen-tag${isSpec ? ' specified' : ''}">${a}</span>`;
+    }).join('');
+  } else {
+    allergenSummary.innerHTML = '<span style="color:var(--text-muted);">該当なし（または材料未選択）</span>';
+  }
 
   const sale = STATE.editingRecipe.salePrice;
   if (sale > 0) {
@@ -1894,11 +2333,16 @@ window.saveRecipe = async function() {
   if (!name) return toast('レシピ名を入力してください');
   if (isNaN(yieldQty) || yieldQty <= 0) return toast('仕上り個数を入力してください');
 
+  const unitWeightVal = parseFloat(document.getElementById('rcpUnitWeight').value);
+
   const data = {
     code: STATE.editingRecipe.code,
     name,
     yieldQty,
     salePrice: parseFloat(document.getElementById('rcpSalePrice').value) || 0,
+    yieldRate: parseFloat(document.getElementById('rcpYieldRate').value) || 100,
+    unitWeight: !isNaN(unitWeightVal) && unitWeightVal > 0 ? unitWeightVal : null,
+    productCode: document.getElementById('rcpProductCode').value.trim(),
     parts: (STATE.editingRecipe.parts || []).filter(p => (p.items || []).length > 0 || p.partName),
     packagingItems: STATE.editingRecipe.packagingItems || [],
     updatedAt: Date.now()
@@ -1930,6 +2374,157 @@ window.deleteRecipe = async function() {
     closeRecipeEditor();
   } catch (e) {
     toast('削除に失敗：' + e.message);
+  }
+};
+
+// ==========================================================
+// ラベルプレビュー
+// ==========================================================
+window.openLabelPreview = function() {
+  if (!STATE.editingRecipe) return;
+  const calc = calcRecipeCost(STATE.editingRecipe);
+  const n100 = calc.nutPer100Finished;
+  const np = calc.nutPerPiece;
+  const perWeight = calc.perWeight;
+  const recipe = STATE.editingRecipe;
+
+  // 原材料表記順（使用量降順）
+  const ingredientsList = calc.sortedIngredients.length > 0
+    ? calc.sortedIngredients.join('、')
+    : '（材料未登録）';
+
+  // アレルゲン（表示義務8品目を先頭に）
+  const sortedAllergens = [...calc.allergens].sort((a, b) => {
+    const aSpec = ALLERGENS.find(x => x.name === a)?.specified ? 0 : 1;
+    const bSpec = ALLERGENS.find(x => x.name === b)?.specified ? 0 : 1;
+    return aSpec - bSpec;
+  });
+  const specifiedAllergens = sortedAllergens.filter(a => ALLERGENS.find(x => x.name === a)?.specified);
+  const otherAllergens = sortedAllergens.filter(a => !ALLERGENS.find(x => x.name === a)?.specified);
+
+  const labelHtml = `
+    <div class="label-preview" id="labelPreviewContent">
+      <h3>${escapeHtml(recipe.name || '（商品名）')}</h3>
+
+      <div class="label-section" style="border-top:none; margin-top:0; padding-top:0;">
+        <div class="label-label">名称</div>
+        <div class="label-value">${escapeHtml(recipe.name || '')}</div>
+      </div>
+
+      <div class="label-section">
+        <div class="label-label">原材料名</div>
+        <div class="label-value">${escapeHtml(ingredientsList)}</div>
+      </div>
+
+      ${specifiedAllergens.length > 0 ? `
+      <div class="label-section">
+        <div class="label-label">アレルゲン（特定原材料）</div>
+        <div class="label-value">${specifiedAllergens.map(escapeHtml).join('、')}</div>
+      </div>
+      ` : ''}
+
+      ${otherAllergens.length > 0 ? `
+      <div class="label-section">
+        <div class="label-label">アレルゲン（特定原材料に準ずるもの）</div>
+        <div class="label-value">${otherAllergens.map(escapeHtml).join('、')}</div>
+      </div>
+      ` : ''}
+
+      <div class="label-section">
+        <div class="label-label">内容量</div>
+        <div class="label-value">${fmt(perWeight, 1)} g（1個あたり）</div>
+      </div>
+
+      <div class="label-section">
+        <div class="label-label">栄養成分表示（100gあたり・推定値）</div>
+        <table class="nut-table">
+          <tr><td>エネルギー</td><td>${fmt(n100.energy, 1)} kcal</td></tr>
+          <tr><td>たんぱく質</td><td>${fmt(n100.protein, 2)} g</td></tr>
+          <tr><td>脂質</td><td>${fmt(n100.fat, 2)} g</td></tr>
+          <tr><td>炭水化物</td><td>${fmt(n100.carb, 2)} g</td></tr>
+          <tr><td>食塩相当量</td><td>${fmt(n100.salt, 3)} g</td></tr>
+        </table>
+      </div>
+
+      <div class="label-section">
+        <div class="label-label">栄養成分表示（1個あたり・推定値）</div>
+        <table class="nut-table">
+          <tr><td>エネルギー</td><td>${fmt(np.energy, 1)} kcal</td></tr>
+          <tr><td>たんぱく質</td><td>${fmt(np.protein, 2)} g</td></tr>
+          <tr><td>脂質</td><td>${fmt(np.fat, 2)} g</td></tr>
+          <tr><td>炭水化物</td><td>${fmt(np.carb, 2)} g</td></tr>
+          <tr><td>食塩相当量</td><td>${fmt(np.salt, 3)} g</td></tr>
+        </table>
+      </div>
+
+      ${calc.missingNutrition.length > 0 ? `
+      <div class="label-section" style="background:#fef4f3; border-left:3px solid #a85a4a; padding:6px 8px;">
+        <div class="label-label" style="color:#a85a4a;">注意：栄養成分未入力の材料あり</div>
+        <div class="label-value" style="font-size:10px;">${escapeHtml(calc.missingNutrition.join('、'))}<br>計算値が実態と乖離する可能性があります</div>
+      </div>
+      ` : ''}
+    </div>
+  `;
+
+  document.getElementById('labelPreviewArea').innerHTML = labelHtml;
+  document.getElementById('labelModal').classList.add('active');
+};
+
+window.closeLabelPreview = function() {
+  document.getElementById('labelModal').classList.remove('active');
+};
+
+window.copyLabelText = async function() {
+  if (!STATE.editingRecipe) return;
+  const calc = calcRecipeCost(STATE.editingRecipe);
+  const n100 = calc.nutPer100Finished;
+  const np = calc.nutPerPiece;
+  const recipe = STATE.editingRecipe;
+
+  const sortedAllergens = [...calc.allergens].sort((a, b) => {
+    const aSpec = ALLERGENS.find(x => x.name === a)?.specified ? 0 : 1;
+    const bSpec = ALLERGENS.find(x => x.name === b)?.specified ? 0 : 1;
+    return aSpec - bSpec;
+  });
+  const specifiedAllergens = sortedAllergens.filter(a => ALLERGENS.find(x => x.name === a)?.specified);
+  const otherAllergens = sortedAllergens.filter(a => !ALLERGENS.find(x => x.name === a)?.specified);
+
+  const text = [
+    `■${recipe.name || ''}`,
+    ``,
+    `【名称】${recipe.name || ''}`,
+    `【原材料名】${calc.sortedIngredients.join('、')}`,
+    specifiedAllergens.length > 0 ? `【アレルゲン（特定原材料）】${specifiedAllergens.join('、')}` : '',
+    otherAllergens.length > 0 ? `【アレルゲン（特定原材料に準ずるもの）】${otherAllergens.join('、')}` : '',
+    `【内容量】${fmt(calc.perWeight, 1)}g（1個あたり）`,
+    ``,
+    `【栄養成分表示（100gあたり・推定値）】`,
+    `エネルギー：${fmt(n100.energy, 1)} kcal`,
+    `たんぱく質：${fmt(n100.protein, 2)} g`,
+    `脂質：${fmt(n100.fat, 2)} g`,
+    `炭水化物：${fmt(n100.carb, 2)} g`,
+    `食塩相当量：${fmt(n100.salt, 3)} g`,
+    ``,
+    `【栄養成分表示（1個あたり・推定値）】`,
+    `エネルギー：${fmt(np.energy, 1)} kcal`,
+    `たんぱく質：${fmt(np.protein, 2)} g`,
+    `脂質：${fmt(np.fat, 2)} g`,
+    `炭水化物：${fmt(np.carb, 2)} g`,
+    `食塩相当量：${fmt(np.salt, 3)} g`
+  ].filter(l => l !== '').join('\n');
+
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('テキストをクリップボードにコピーしました');
+  } catch (e) {
+    // フォールバック
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('テキストをコピーしました');
   }
 };
 
